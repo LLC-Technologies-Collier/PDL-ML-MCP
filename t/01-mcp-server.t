@@ -96,25 +96,49 @@ subtest 'Transport::GRPC dispatch and registration' => sub {
 };
 
 subtest 'MCP::Client stdio and HTTP transports' => sub {
-    require File::Temp;
-    my ($tfh, $child_pl) = File::Temp::tempfile(SUFFIX => '.pl', UNLINK => 1);
-    print {$tfh} "use strict; use warnings; use PDL::ML::MCP::Server;\n";
-    print {$tfh} "\$| = 1; binmode(STDIN); binmode(STDOUT);\n";
-    print {$tfh} "my \$s = PDL::ML::MCP::Server->new(name => 'child');\n";
-    print {$tfh} "\$s->register_tool(name => 'ping', cb => sub { 'pong' });\n";
-    print {$tfh} "\$s->run_stdio;\n";
-    close $tfh;
+    if ($^O eq 'MSWin32') {
+        # Strawberry Perl 5.26 IPC::Open2 deadlocks on bidirectional Win32 pipes;
+        # exercise the Client stdio framing path directly via in_fh / out_fh.
+        my $s = PDL::ML::MCP::Server->new(name => 'child');
+        $s->register_tool(name => 'ping', cb => sub { 'pong' });
+        my $resp_buf = join "\n", map { encode_json($s->handle_message($_)) } (
+            { jsonrpc => '2.0', id => 1, method => 'initialize', params => {} },
+            { jsonrpc => '2.0', id => 2, method => 'tools/list', params => {} },
+            { jsonrpc => '2.0', id => 3, method => 'tools/call', params => { name => 'ping', arguments => {} } },
+        );
+        $resp_buf .= "\n";
+        my $req_buf = '';
+        open my $in_fh,  '<', \$resp_buf or die $!;
+        open my $out_fh, '>', \$req_buf  or die $!;
+        my $client = PDL::ML::MCP::Client->new(in_fh => $in_fh, out_fh => $out_fh);
+        my $c_init = $client->initialize;
+        is($c_init->{serverInfo}{name}, 'child', 'MCP::Client stdio initialize round-trip');
+        my $tools = $client->list_tools;
+        is($tools->[0]{name}, 'ping', 'MCP::Client stdio list_tools round-trip');
+        my $c_call = $client->call_tool('ping', {});
+        is($c_call->{content}[0]{text}, 'pong', 'MCP::Client stdio call_tool round-trip');
+        $client->close;
+    } else {
+        require File::Temp;
+        my ($tfh, $child_pl) = File::Temp::tempfile(SUFFIX => '.pl', UNLINK => 1);
+        print {$tfh} "use strict; use warnings; use PDL::ML::MCP::Server;\n";
+        print {$tfh} "\$| = 1; binmode(STDIN); binmode(STDOUT);\n";
+        print {$tfh} "my \$s = PDL::ML::MCP::Server->new(name => 'child');\n";
+        print {$tfh} "\$s->register_tool(name => 'ping', cb => sub { 'pong' });\n";
+        print {$tfh} "\$s->run_stdio;\n";
+        close $tfh;
 
-    my $client = PDL::ML::MCP::Client->new(
-        command => [ $^X, '-Iblib/lib', $child_pl ],
-    );
-    my $c_init = $client->initialize;
-    is($c_init->{serverInfo}{name}, 'child', 'MCP::Client stdio initialize round-trip');
-    my $tools = $client->list_tools;
-    is($tools->[0]{name}, 'ping', 'MCP::Client stdio list_tools round-trip');
-    my $c_call = $client->call_tool('ping', {});
-    is($c_call->{content}[0]{text}, 'pong', 'MCP::Client stdio call_tool round-trip');
-    $client->close;
+        my $client = PDL::ML::MCP::Client->new(
+            command => [ $^X, '-Iblib/lib', $child_pl ],
+        );
+        my $c_init = $client->initialize;
+        is($c_init->{serverInfo}{name}, 'child', 'MCP::Client stdio initialize round-trip');
+        my $tools = $client->list_tools;
+        is($tools->[0]{name}, 'ping', 'MCP::Client stdio list_tools round-trip');
+        my $c_call = $client->call_tool('ping', {});
+        is($c_call->{content}[0]{text}, 'pong', 'MCP::Client stdio call_tool round-trip');
+        $client->close;
+    }
 
     # HTTP transport with mock client
     my $mock_http = bless {}, 'MockMcpHTTP';
