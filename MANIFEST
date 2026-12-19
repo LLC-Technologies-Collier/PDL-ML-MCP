@@ -1,0 +1,9 @@
+Changes
+Makefile.PL
+MANIFEST
+README.md
+lib/PDL/ML/MCP/Server.pm
+t/00-load.t
+t/01-mcp-server.t
+lib/PDL/ML/MCP/Transport/GRPC.pm
+lib/PDL/ML/MCP/Client.pm
