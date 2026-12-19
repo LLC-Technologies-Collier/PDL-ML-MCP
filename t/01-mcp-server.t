@@ -99,6 +99,7 @@ subtest 'MCP::Client stdio and HTTP transports' => sub {
     require File::Temp;
     my ($tfh, $child_pl) = File::Temp::tempfile(SUFFIX => '.pl', UNLINK => 1);
     print {$tfh} "use strict; use warnings; use PDL::ML::MCP::Server;\n";
+    print {$tfh} "\$| = 1; binmode(STDIN); binmode(STDOUT);\n";
     print {$tfh} "my \$s = PDL::ML::MCP::Server->new(name => 'child');\n";
     print {$tfh} "\$s->register_tool(name => 'ping', cb => sub { 'pong' });\n";
     print {$tfh} "\$s->run_stdio;\n";
