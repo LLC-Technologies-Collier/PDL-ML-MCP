@@ -96,9 +96,16 @@ subtest 'Transport::GRPC dispatch and registration' => sub {
 };
 
 subtest 'MCP::Client stdio and HTTP transports' => sub {
+    require File::Temp;
+    my ($tfh, $child_pl) = File::Temp::tempfile(SUFFIX => '.pl', UNLINK => 1);
+    print {$tfh} "use strict; use warnings; use PDL::ML::MCP::Server;\n";
+    print {$tfh} "my \$s = PDL::ML::MCP::Server->new(name => 'child');\n";
+    print {$tfh} "\$s->register_tool(name => 'ping', cb => sub { 'pong' });\n";
+    print {$tfh} "\$s->run_stdio;\n";
+    close $tfh;
+
     my $client = PDL::ML::MCP::Client->new(
-        command => [ $^X, '-Iblib/lib', '-MPDL::ML::MCP::Server', '-e',
-            'my $s = PDL::ML::MCP::Server->new(name => "child"); $s->register_tool(name => "ping", cb => sub { "pong" }); $s->run_stdio;' ],
+        command => [ $^X, '-Iblib/lib', $child_pl ],
     );
     my $c_init = $client->initialize;
     is($c_init->{serverInfo}{name}, 'child', 'MCP::Client stdio initialize round-trip');
