@@ -7,7 +7,7 @@ use Carp qw(croak);
 use IO::Handle;
 use JSON::PP qw(encode_json decode_json);
 
-our $VERSION = '0.001';
+our $VERSION = '0.002';
 
 sub new {
     my ($class, %args) = @_;

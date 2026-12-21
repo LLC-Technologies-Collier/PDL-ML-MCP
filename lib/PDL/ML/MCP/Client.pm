@@ -9,7 +9,7 @@ use IPC::Open2 qw(open2);
 use HTTP::Tiny;
 use JSON::PP qw(encode_json decode_json);
 
-our $VERSION = '0.001';
+our $VERSION = '0.002';
 
 sub new {
     my ($class, %args) = @_;
