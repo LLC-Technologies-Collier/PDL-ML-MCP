@@ -40,7 +40,7 @@ sub handle_message {
     my $params          = $msg->{params} // {};
 
     # JSON-RPC 2.0 notifications (e.g. notifications/initialized) must not receive a response
-    return undef if $is_notification;
+    return if $is_notification;
 
     if ($method eq 'initialize') {
         return {

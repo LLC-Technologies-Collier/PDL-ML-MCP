@@ -1,0 +1,12 @@
+Changes
+lib/PDL/ML/MCP.pm
+lib/PDL/ML/MCP/Client.pm
+lib/PDL/ML/MCP/Server.pm
+lib/PDL/ML/MCP/Transport/GRPC.pm
+maint/verify-readme/Dockerfile.debian
+maint/verify-readme/Dockerfile.rocky
+maint/verify-readme/Dockerfile.ubuntu
+Makefile.PL
+MANIFEST
+README.md
+t/01-mcp-server.t
