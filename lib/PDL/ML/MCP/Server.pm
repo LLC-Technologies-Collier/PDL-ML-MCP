@@ -150,6 +150,64 @@ PDL::ML::MCP::Server - Pure-Perl Model Context Protocol (MCP) stdio server for P
     );
     $srv->run_stdio;  # reads JSON-RPC 2.0 lines from STDIN, writes to STDOUT
 
+=head1 METHODS
+
+=head2 new
+
+=for ref
+
+Make a server without tools.
+
+=for usage
+
+    my $server = PDL::ML::MCP::Server->new(name => 'my-tools', version => '1.0');
+
+=head2 register_tool
+
+=for ref
+
+Add a tool, or replace the one with the same name.
+
+=for usage
+
+    $server->register_tool(
+        name         => 'add',
+        description  => 'Add two numbers',
+        input_schema => { type => 'object', properties => \%properties },
+        cb           => sub { my ($args) = @_; return $args->{a} + $args->{b} },
+    );
+
+C<name> and C<cb> are required. C<input_schema> is a JSON Schema, which is sent to
+the client but not checked. The coderef returns text, or a reference to be sent as
+JSON. If it dies, the client gets the message as an error. Returns the object.
+
+=head2 handle_message
+
+=for ref
+
+Handle one JSON-RPC message and return the response.
+
+=for usage
+
+    my $response = $server->handle_message($json_or_hashref);
+
+Takes JSON text or a hashref, and returns a hashref, or C<undef> for a message
+that needs no answer. The methods are C<initialize>, C<tools/list>, and
+C<tools/call>.
+
+=head2 run_stdio
+
+=for ref
+
+Answer messages from standard input until it ends.
+
+=for usage
+
+    $server->run_stdio;
+    $server->run_stdio($in_fh, $out_fh);
+
+Reads and writes one JSON message per line.
+
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 by Google LLC. Same terms as Perl itself.

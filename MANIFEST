@@ -10,3 +10,4 @@ Makefile.PL
 MANIFEST
 README.md
 t/01-mcp-server.t
+t/pdldoc.t

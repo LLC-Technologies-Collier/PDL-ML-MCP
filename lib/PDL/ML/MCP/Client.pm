@@ -112,6 +112,93 @@ PDL::ML::MCP::Client - Pure-Perl Model Context Protocol (MCP) stdio client for P
     my $result = $client->call_tool('add', { a => 2, b => 3 });
     $client->close;
 
+=head1 METHODS
+
+The methods that contact the server die if it returns an error.
+
+=head2 new
+
+=for ref
+
+Make a client for a server program or a URL.
+
+=for usage
+
+    my $client = PDL::ML::MCP::Client->new(command => [ 'perl', 'mcp-server.pl' ]);
+    my $client = PDL::ML::MCP::Client->new(url => 'http://localhost:8080/mcp');
+
+C<in_fh> and C<out_fh> take open filehandles to read from and write to, in place
+of a command. C<http> takes an object to use in place of L<HTTP::Tiny> with a
+30-second timeout.
+
+=head2 connect
+
+=for ref
+
+Start the server program.
+
+=for usage
+
+    $client->connect;
+
+L</rpc> does this when it is needed. It does nothing for a URL or for given
+filehandles.
+
+=head2 initialize
+
+=for ref
+
+Start the session and return the server's description.
+
+=for usage
+
+    my $info = $client->initialize;
+
+A hashref with C<protocolVersion>, C<capabilities>, and C<serverInfo>.
+
+=head2 list_tools
+
+=for ref
+
+Return the server's tools as an arrayref.
+
+=for usage
+
+    my $tools = $client->list_tools;
+
+Each is a hashref with C<name>, C<description>, and C<inputSchema>.
+
+=head2 call_tool
+
+=for ref
+
+Run one of the server's tools.
+
+=for usage
+
+    my $result = $client->call_tool('add', { a => 2, b => 3 });
+    print $result->{content}[0]{text};
+
+=head2 rpc
+
+=for ref
+
+Call any JSON-RPC method and return its result.
+
+=for usage
+
+    my $result = $client->rpc($method, \%params);
+
+=head2 close
+
+=for ref
+
+Close the connection and wait for the server program to end.
+
+=for usage
+
+    $client->close;
+
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 by Google LLC. Same terms as Perl itself.

@@ -63,3 +63,82 @@ sub register_with_grpc_server {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+PDL::ML::MCP::Transport::GRPC - Model Context Protocol over gRPC
+
+=head1 DESCRIPTION
+
+Connects a L<PDL::ML::MCP::Server> to a gRPC server object. Payloads are JSON
+text or hashrefs, not Protocol Buffers messages.
+
+=head1 METHODS
+
+=head2 new
+
+=for ref
+
+Wrap a Model Context Protocol server for gRPC.
+
+=for usage
+
+    my $grpc = PDL::ML::MCP::Transport::GRPC->new(server => $mcp_server);
+
+C<service_name> changes the gRPC service name from C<pdl.ml.mcp.v1.MCPService>.
+
+=head2 service_name
+
+=for ref
+
+Return the gRPC service name.
+
+=for usage
+
+    my $name = $grpc->service_name;
+
+=head2 rpc_methods
+
+=for ref
+
+Return the gRPC methods as a hashref of coderefs.
+
+=for usage
+
+    my $methods = $grpc->rpc_methods;
+
+The names are C<Initialize>, C<ListTools>, and C<CallTool>. Each coderef takes a
+payload.
+
+=head2 handle_unary
+
+=for ref
+
+Handle one gRPC request and return its result.
+
+=for usage
+
+    my $result = $grpc->handle_unary('tools/call', { name => 'add', arguments => \%args });
+
+Dies if the server returns an error.
+
+=head2 register_with_grpc_server
+
+=for ref
+
+Add the methods to a gRPC server object.
+
+=for usage
+
+    $grpc->register_with_grpc_server($grpc_server);
+
+The object needs a C<register_method> or C<add_handler> method, which gets the
+full method name, such as C</pdl.ml.mcp.v1.MCPService/CallTool>, and a coderef.
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 by Google LLC. Same terms as Perl itself.
+
+=cut
