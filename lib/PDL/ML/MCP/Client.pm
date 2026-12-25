@@ -16,7 +16,7 @@ sub new {
     return bless {
         command  => $args{command},   # arrayref for stdio transport
         url      => $args{url},       # string for HTTP transport
-        http     => $args{http} // HTTP::Tiny->new(timeout => 30),
+        http     => $args{http} // HTTP::Tiny->new(timeout => 30, verify_SSL => 1),
         next_id  => 1,
         pid      => undef,
         in_fh    => $args{in_fh},
